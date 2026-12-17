@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParfümKereső – Árak, Illatjegyek & Infók</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #faf9f6;
+      color: #1c1917;
+    }
+    .font-serif-luxury {
+      font-family: 'Playfair Display', serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(214, 211, 209, 0.7);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-stone-200">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-stone-900 text-amber-300 flex items-center justify-center text-lg shadow-sm">
+          ✦
+        </div>
+        <div>
+          <h1 class="font-serif-luxury text-lg sm:text-xl font-bold leading-none text-stone-900">ParfümKereső</h1>
+          <p class="text-[11px] text-stone-500 mt-0.5">Magyar árak, illatpiramis & jellemzők</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openAddModal()" class="bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition shadow-sm">
+          + Új parfüm
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Search -->
+  <section class="bg-gradient-to-b from-stone-900 via-stone-800 to-stone-900 text-white py-10 sm:py-14 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+      <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-amber-300 bg-amber-300/10 border border-amber-300/25 px-3 py-1 rounded-full mb-4">
+        Ár-összehasonlítás & Illatadatbázis
+      </span>
+      <h2 class="font-serif-luxury text-2xl sm:text-4xl font-bold mb-3">
+        Keress rá bármelyik parfümre
+      </h2>
+      <p class="text-stone-300 text-sm sm:text-base mb-6 max-w-xl mx-auto">
+        Nézd meg a becsült magyarországi árakat (Ft), az illatjegyeket, a tartósságot és azt, hogy melyik évszakhoz illik a legjobban.
+      </p>
+
+      <!-- Search Bar -->
+      <div class="relative max-w-2xl mx-auto">
+        <input
+          id="search-input"
+          type="text"
+          oninput="renderPerfumes()"
+          placeholder="Írd be a parfüm nevét, márkát vagy illatjegyet (pl. Sauvage, vanília, Dior)..."
+          class="w-full rounded-2xl bg-white text-stone-900 placeholder-stone-400 pl-12 pr-10 py-3.5 sm:py-4 text-sm sm:text-base shadow-xl focus:outline-none focus:ring-2 focus:ring-amber-400"
+        />
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 text-lg">🔍</span>
+        <button
+          id="clear-search-btn"
+          onclick="clearSearch()"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-sm font-bold px-2 py-1"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Quick Filters -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-5">
+        <button onclick="setFilter('all')" data-filter="all" class="filter-btn bg-amber-400 text-stone-900 text-xs font-bold px-3.5 py-2 rounded-full transition">Mind</button>
+        <button onclick="setFilter('Férfi')" data-filter="Férfi" class="filter-btn bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-full transition">Férfi</button>
+        <button onclick="setFilter('Női')" data-filter="Női" class="filter-btn bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-full transition">Női</button>
+        <button onclick="setFilter('Unisex')" data-filter="Unisex" class="filter-btn bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-full transition">Unisex</button>
+        <button onclick="setFilter('Téli')" data-filter="Téli" class="filter-btn bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-full transition">❄️ Téli</button>
+        <button onclick="setFilter('Nyári')" data-filter="Nyári" class="filter-btn bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-full transition">☀️ Nyári</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <p id="results-count" class="text-sm font-medium text-stone-600"></p>
+      <select id="sort-select" onchange="renderPerfumes()" class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
+        <option value="default">Rendezés: Népszerűség</option>
+        <option value="price-asc">Ár: Alacsonytól magasig</option>
+        <option value="price-desc">Ár: Magastól alacsonyig</option>
+        <option value="longevity-desc">Tartósság szerint</option>
+      </select>
+    </div>
+
+    <!-- Perfume Grid -->
+    <div id="perfume-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-14 bg-white rounded-3xl border border-stone-200 p-6">
+      <div class="text-4xl mb-3">🧴</div>
+      <h3 class="text-lg font-bold text-stone-800 mb-1">Nincs találat a keresésre</h3>
+      <p class="text-sm text-stone-500 mb-5 max-w-md mx-auto">
+        Ez a parfüm még nincs a beépített listában, de rögtön rákereshetsz a valós magyar árakra a Google-ben vagy az Árukeresőn!
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a id="external-arukereso-link" href="#" target="_blank" rel="noopener" class="bg-amber-400 hover:bg-amber-500 text-stone-900 font-bold text-sm px-5 py-2.5 rounded-xl transition">
+          🔎 Keresés az Árukeresőn
+        </a>
+        <a id="external-google-link" href="#" target="_blank" rel="noopener" class="bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition">
+          🌐 Keresés a Google-ben
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeDetailModal(event)">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200" onclick="event.stopPropagation()">
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Add Custom Perfume Modal -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeAddModal(event)">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif-luxury text-xl font-bold text-stone-900">Új parfüm hozzáadása</h3>
+        <button onclick="closeAddModal()" class="text-stone-400 hover:text-stone-700 text-xl font-bold">✕</button>
+      </div>
+      <form id="add-form" onsubmit="saveCustomPerfume(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input required id="new-brand" type="text" placeholder="Márka (pl. Lattafa)" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
+          <input required id="new-name" type="text" placeholder="Név (pl. Khamrah)" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <select id="new-gender" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm">
+            <option value="Férfi">Férfi</option>
+            <option value="Női">Női</option>
+            <option value="Unisex">Unisex</option>
+          </select>
+          <select id="new-conc" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm">
+            <option value="EDP">EDP (Eau de Parfum)</option>
+            <option value="EDT">EDT (Eau de Toilette)</option>
+            <option value="Parfum">Parfum</option>
+            <option value="Extrait">Extrait de Parfum</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input required id="new-price" type="number" min="1000" placeholder="Ár (Ft, pl. 18900)" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
+          <input required id="new-size" type="text" placeholder="Kiszerelés (pl. 100 ml)" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
+        </div>
+        <input id="new-notes" type="text" placeholder="Főbb illatjegyek vesszővel (pl. fahéj, vanília, borostyán)" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
+        <textarea id="new-desc" rows="2" placeholder="Rövid leírás..." class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"></textarea>
+        <button type="submit" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold py-3 rounded-xl text-sm transition">
+          Mentés a listámba
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200 bg-white py-5 text-center text-xs text-stone-500">
+    ParfümKereső • A feltüntetett árak tájékoztató jellegű magyarországi átlagárak (HUF).
+  </footer>
+
+  <script>
+    // Beépített parfüm adatbázis (népszerű magyarországi választékkal)
+    const defaultPerfumes = [
+      {
+        id: 'dior-sauvage-edp',
+        brand: 'Dior',
+        name: 'Sauvage Eau de Parfum',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 48900,
+        priceRange: '44 000 – 56 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Egész éves / Őszi-Téli',
+        tags: ['Férfi', 'Téli', 'Nyári'],
+        year: 2018,
+        description: 'Friss, fűszeres és enyhén édes modern klasszikus. Nagyon sokoldalú, irodába és esti buliba is ideális.',
+        topNotes: ['Bergamott'],
+        heartNotes: ['Szecsuáni bors', 'Levendula', 'Csillagánizs', 'Szerecsendió'],
+        baseNotes: ['Ambroxan', 'Vanília']
+      },
+      {
+        id: 'bdc-edp',
+        brand: 'Chanel',
+        name: 'Bleu de Chanel EDP',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 58900,
+        priceRange: '54 000 – 65 000 Ft',
+        longevity: 8,
+        sillage: 7,
+        season: 'Egész éves',
+        tags: ['Férfi', 'Nyári', 'Téli'],
+        year: 2014,
+        description: 'Elegáns, tiszta, fás-citrusos illat. Az egyik legbiztonságosabb és legkedveltebb prémium férfi parfüm.',
+        topNotes: ['Grapefruit', 'Citrom', 'Menta', 'Rózsabors'],
+        heartNotes: ['Gyömbér', 'Szerecsendió', 'Jázmin'],
+        baseNotes: ['Tömjén', 'Vetiver', 'Cédrus', 'Szantálfa']
+      },
+      {
+        id: 'ysl-myslf',
+        brand: 'Yves Saint Laurent',
+        name: 'MYSLF Eau de Parfum',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 46500,
+        priceRange: '41 000 – 53 000 Ft',
+        longevity: 7,
+        sillage: 7,
+        season: 'Tavaszi / Őszi',
+        tags: ['Férfi', 'Nyári'],
+        year: 2023,
+        description: 'Friss, virágos-fás modern férfi illat, kiemelkedő narancsvirág jeggyel. Nagyon könnyen viselhető minden nap.',
+        topNotes: ['Bergamott'],
+        heartNotes: ['Tunéziai narancsvirág'],
+        baseNotes: ['Ambrofix', 'Pacsuli']
+      },
+      {
+        id: 'jpg-le-male-elixir',
+        brand: 'Jean Paul Gaultier',
+        name: 'Le Male Elixir',
+        gender: 'Férfi',
+        concentration: 'Parfum',
+        size: '125 ml',
+        priceHuf: 44900,
+        priceRange: '39 000 – 52 000 Ft',
+        longevity: 10,
+        sillage: 9,
+        season: 'Téli / Esti',
+        tags: ['Férfi', 'Téli'],
+        year: 2023,
+        description: 'Édes, mézes-vaníliás és enyhén dohányos bomba. Hideg időben és randira brutális tartóssággal.',
+        topNotes: ['Levendula', 'Menta'],
+        heartNotes: ['Vanília', 'Benzoin'],
+        baseNotes: ['Méz', 'Tonkabab', 'Dohány']
+      },
+      {
+        id: 'armani-swy-intensely',
+        brand: 'Emporio Armani',
+        name: 'Stronger With You Intensely',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 36900,
+        priceRange: '32 000 – 43 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2019,
+        description: 'Karamellás, fahéjas, meleg édes illat. Az egyik legnagyobb bókgyűjtő a téli hónapokban.',
+        topNotes: ['Rózsabors', 'Boróka', 'Ibolya'],
+        heartNotes: ['Toffee', 'Fahéj', 'Levendula', 'Zsálya'],
+        baseNotes: ['Vanília', 'Borostyán', 'Tonkabab']
+      },
+      {
+        id: 'versace-eros-edp',
+        brand: 'Versace',
+        name: 'Eros Eau de Parfum',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 29900,
+        priceRange: '25 000 – 36 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Egész éves / Bulis',
+        tags: ['Férfi', 'Téli', 'Nyári'],
+        year: 2020,
+        description: 'Friss menta és ropogós alma találkozása édes vaníliával. Kiváló ár-érték arányú fiatalos illat.',
+        topNotes: ['Menta', 'Zöld alma', 'Citrom', 'Mandarin'],
+        heartNotes: ['Ambroxan', 'Muskátli', 'Zsálya'],
+        baseNotes: ['Vanília', 'Cédrus', 'Szantálfa', 'Bőr']
+      },
+      {
+        id: 'lattafa-khamrah',
+        brand: 'Lattafa',
+        name: 'Khamrah',
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 14900,
+        priceRange: '12 000 – 18 000 Ft',
+        longevity: 10,
+        sillage: 9,
+        season: 'Őszi / Téli',
+        tags: ['Unisex', 'Téli'],
+        year: 2022,
+        description: 'Elképesztő ár-érték arányú arab parfüm. Fahéjas, datolyás, pralinés sütemény illat egész napos tartóssággal.',
+        topNotes: ['Fahéj', 'Szerecsendió', 'Bergamott'],
+        heartNotes: ['Datolya', 'Praliné', 'Tuberoz'],
+        baseNotes: ['Vanília', 'Tonkabab', 'Borostyánfa', 'Mirha']
+      },
+      {
+        id: 'mfk-br540',
+        brand: 'Maison Francis Kurkdjian',
+        name: 'Baccarat Rouge 540',
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '70 ml',
+        priceHuf: 108000,
+        priceRange: '98 000 – 120 000 Ft',
+        longevity: 10,
+        sillage: 10,
+        season: 'Egész éves / Őszi-Téli',
+        tags: ['Unisex', 'Téli'],
+        year: 2015,
+        description: 'Ikonikus niche luxusparfüm. Édes vattacukros, sáfrányos és fás aura, ami azonnal felismerhető bárhol.',
+        topNotes: ['Sáfrány', 'Jázmin'],
+        heartNotes: ['Borostyánfa', 'Ámbra'],
+        baseNotes: ['Fenyőgyanta', 'Cédrus']
+      },
+      {
+        id: 'ysl-libre-edp',
+        brand: 'Yves Saint Laurent',
+        name: 'Libre Eau de Parfum',
+        gender: 'Női',
+        concentration: 'EDP',
+        size: '90 ml',
+        priceHuf: 43900,
+        priceRange: '38 000 – 50 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Egész éves',
+        tags: ['Női', 'Téli', 'Nyári'],
+        year: 2019,
+        description: 'Magabiztos, nőies illat levendulával, narancsvirággal és krémes vaníliával. Nagyon tartós.',
+        topNotes: ['Levendula', 'Mandarin', 'Fekete ribizli'],
+        heartNotes: ['Narancsvirág', 'Jázmin'],
+        baseNotes: ['Madagaszkári vanília', 'Pézsma', 'Cédrus']
+      },
+      {
+        id: 'lancome-lveb',
+        brand: 'Lancôme',
+        name: 'La Vie Est Belle',
+        gender: 'Női',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 42500,
+        priceRange: '36 000 – 49 000 Ft',
+        longevity: 9,
+        sillage: 9,
+        season: 'Őszi / Téli',
+        tags: ['Női', 'Téli'],
+        year: 2012,
+        description: 'Klasszikus édes, pralinés-körtés női parfüm. Az egyik legnépszerűbb és legtartósabb designer illat.',
+        topNotes: ['Fekete ribizli', 'Körte'],
+        heartNotes: ['Írisz', 'Jázmin', 'Narancsvirág'],
+        baseNotes: ['Praliné', 'Vanília', 'Pacsuli', 'Tonkabab']
+      },
+      {
+        id: 'ch-good-girl',
+        brand: 'Carolina Herrera',
+        name: 'Good Girl',
+        gender: 'Női',
+        concentration: 'EDP',
+        size: '80 ml',
+        priceHuf: 39900,
+        priceRange: '35 000 – 46 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Őszi / Téli / Esti',
+        tags: ['Női', 'Téli'],
+        year: 2016,
+        description: 'Az ikonikus tűsarkú üvegben: édes mandulás, kávés, kakaós és jázminos csábító parfüm.',
+        topNotes: ['Mandula', 'Kávé'],
+        heartNotes: ['Jázmin', 'Tuberoz'],
+        baseNotes: ['Tonkabab', 'Kakaó', 'Vanília']
+      },
+      {
+        id: 'd&g-light-blue',
+        brand: 'Dolce & Gabbana',
+        name: 'Light Blue Eau de Toilette',
+        gender: 'Női',
+        concentration: 'EDT',
+        size: '100 ml',
+        priceHuf: 26900,
+        priceRange: '22 000 – 32 000 Ft',
+        longevity: 6,
+        sillage: 6,
+        season: 'Tavaszi / Nyári',
+        tags: ['Női', 'Nyári'],
+        year: 2001,
+        description: 'Friss, szicíliai citromos, zöldalmás nyári klasszikus. Kánikulában az egyik legkellemesebb választás.',
+        topNotes: ['Szicíliai citrom', 'Zöld alma', 'Cédrus'],
+        heartNotes: ['Bambusz', 'Jázmin', 'Fehér rózsa'],
+        baseNotes: ['Cédrus', 'Pézsma', 'Borostyán']
+      },
+      {
+        id: 'armaf-cdnim',
+        brand: 'Armaf',
+        name: 'Club de Nuit Intense Man',
+        gender: 'Férfi',
+        concentration: 'EDT',
+        size: '105 ml',
+        priceHuf: 13900,
+        priceRange: '11 500 – 16 500 Ft',
+        longevity: 9,
+        sillage: 9,
+        season: 'Egész éves',
+        tags: ['Férfi', 'Nyári', 'Téli'],
+        year: 2015,
+        description: 'A világ legnépszerűbb Creed Aventus alternatívája. Füstös, ananászos-citromos, hatalmas bókmágnes.',
+        topNotes: ['Citrom', 'Ananász', 'Bergamott', 'Fekete ribizli'],
+        heartNotes: ['Nyírfa', 'Jázmin', 'Rózsa'],
+        baseNotes: ['Pézsma', 'Ámbra', 'Pacsuli', 'Vanília']
+      },
+      {
+        id: 'afnan-9pm',
+        brand: 'Afnan',
+        name: '9pm',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 12900,
+        priceRange: '10 500 – 15 500 Ft',
+        longevity: 9,
+        sillage: 9,
+        season: 'Őszi / Téli / Bulis',
+        tags: ['Férfi', 'Téli'],
+        year: 2020,
+        description: 'Nagyon édes, almás-vaníliás buliparfüm, a Jean Paul Gaultier Ultra Male kiváló és olcsó alternatívája.',
+        topNotes: ['Alma', 'Fahéj', 'Vad levendula', 'Bergamott'],
+        heartNotes: ['Narancsvirág', 'Gyöngyvirág'],
+        baseNotes: ['Vanília', 'Tonkabab', 'Borostyán', 'Pacsuli']
+      },
+      {
+        id: 'lattafa-asad',
+        brand: 'Lattafa',
+        name: 'Asad',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 10900,
+        priceRange: '8 900 – 13 500 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2021,
+        description: 'Fűszeres, borsos, kávés-vaníliás illat, amely erősen hasonlít a Dior Sauvage Elixir-re.',
+        topNotes: ['Fekete bors', 'Dohány', 'Ananász'],
+        heartNotes: ['Pacsuli', 'Kávé', 'Írisz'],
+        baseNotes: ['Vanília', 'Borostyán', 'Száraz fák', 'Benzoin']
+      },
+      {
+        id: 'valentino-bir-intense',
+        brand: 'Valentino',
+        name: 'Uomo Born in Roma Intense',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 41900,
+        priceRange: '37 000 – 48 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli / Esti',
+        tags: ['Férfi', 'Téli'],
+        year: 2023,
+        description: 'Krémes vanília, friss levendula és füstös vetiver tökéletes keveréke. Az egyik legjobb randiparfüm.',
+        topNotes: ['Vanília'],
+        heartNotes: ['Levendula'],
+        baseNotes: ['Vetiver']
+      },
+      {
+        id: 'paco-rabanne-1million-elixir',
+        brand: 'Paco Rabanne',
+        name: '1 Million Elixir',
+        gender: 'Férfi',
+        concentration: 'Parfum',
+        size: '100 ml',
+        priceHuf: 38900,
+        priceRange: '34 000 – 45 000 Ft',
+        longevity: 9,
+        sillage: 9,
+        season: 'Téli / Esti',
+        tags: ['Férfi', 'Téli'],
+        year: 2022,
+        description: 'Nagyon édes, almás, rózsás és vaníliás-tonkababos illat, az 1 Million vonal egyik legjobbja.',
+        topNotes: ['Alma', 'Davana'],
+        heartNotes: ['Damaszkuszi rózsa', 'Oszmantusz', 'Cédrus'],
+        baseNotes: ['Vanília abszolút', 'Tonkabab', 'Pacsuli']
+      },
+      {
+        id: 'paco-rabanne-invictus-victory',
+        brand: 'Paco Rabanne',
+        name: 'Invictus Victory Elixir',
+        gender: 'Férfi',
+        concentration: 'Parfum',
+        size: '100 ml',
+        priceHuf: 39500,
+        priceRange: '35 000 – 46 000 Ft',
+        longevity: 10,
+        sillage: 9,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2023,
+        description: 'Erőteljes, fűszeres-vaníliás és tömjénes parfüm, ami még másnap is érződik a ruhán.',
+        topNotes: ['Levendula', 'Kardamom', 'Fekete bors'],
+        heartNotes: ['Tömjén', 'Pacsuli'],
+        baseNotes: ['Vanília', 'Tonkabab']
+      },
+      {
+        id: 'dior-homme-intense',
+        brand: 'Dior',
+        name: 'Dior Homme Intense',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 45900,
+        priceRange: '41 000 – 53 000 Ft',
+        longevity: 9,
+        sillage: 7,
+        season: 'Őszi / Téli / Elegáns',
+        tags: ['Férfi', 'Téli'],
+        year: 2011,
+        description: 'Elegáns, púderes írisz, körte és pézsma. Öltönyhöz, különleges alkalmakra és hideg estékre.',
+        topNotes: ['Levendula'],
+        heartNotes: ['Írisz', 'Ambrette (pézsma mályva)', 'Körte'],
+        baseNotes: ['Virginia cédrus', 'Vetiver']
+      },
+      {
+        id: 'tom-ford-ombre-leather',
+        brand: 'Tom Ford',
+        name: 'Ombré Leather',
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 64900,
+        priceRange: '57 000 – 74 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Unisex', 'Férfi', 'Téli'],
+        year: 2018,
+        description: 'Luxus, letisztult bőrkabát illat kardamommal és egy leheletnyi jázminnal. Karakteres és férfias.',
+        topNotes: ['Kardamom'],
+        heartNotes: ['Bőr', 'Jázmin sambac'],
+        baseNotes: ['Borostyán', 'Mohák', 'Pacsuli']
+      },
+      {
+        id: 'creed-aventus',
+        brand: 'Creed',
+        name: 'Aventus',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 118000,
+        priceRange: '105 000 – 135 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Egész éves',
+        tags: ['Férfi', 'Nyári', 'Téli'],
+        year: 2010,
+        description: 'Az ikonikus niche parfüm: friss ananász, bergamott, füstös nyírfa és tölgyfamoha.',
+        topNotes: ['Bergamott', 'Fekete ribizli', 'Alma', 'Citrom', 'Rózsabors'],
+        heartNotes: ['Ananász', 'Pacsuli', 'Marokkói jázmin'],
+        baseNotes: ['Nyírfa', 'Pézsma', 'Tölgyfamoha', 'Ámbra', 'Vanília']
+      },
+      {
+        id: 'pdm-althair',
+        brand: 'Parfums de Marly',
+        name: 'Althaïr',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '125 ml',
+        priceHuf: 109000,
+        priceRange: '98 000 – 122 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2023,
+        description: 'Selymes Bourbon vanília, fahéj és narancsvirág mestermű. A modern niche vaníliás illatok csúcsa.',
+        topNotes: ['Fahéj', 'Kardamom', 'Narancsvirág', 'Bergamott'],
+        heartNotes: ['Bourbon vanília', 'Elemi'],
+        baseNotes: ['Praliné', 'Pézsma', 'Ambrox', 'Guajakfa']
+      },
+      {
+        id: 'xerjoff-erba-pura',
+        brand: 'Xerjoff',
+        name: 'Erba Pura',
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 92000,
+        priceRange: '82 000 – 105 000 Ft',
+        longevity: 10,
+        sillage: 10,
+        season: 'Tavaszi / Nyári',
+        tags: ['Unisex', 'Nyári'],
+        year: 2019,
+        description: 'Robbanásszerű, édes trópusi gyümölcskosár fehér pézsmával. Elképesztő hatósugár és tartósság.',
+        topNotes: ['Szicíliai narancs', 'Kalábriai bergamott', 'Szicíliai citrom'],
+        heartNotes: ['Gyümölcsök'],
+        baseNotes: ['Fehér pézsma', 'Madagaszkári vanília', 'Borostyán']
+      },
+      {
+        id: 'versace-dylan-blue',
+        brand: 'Versace',
+        name: 'Pour Homme Dylan Blue',
+        gender: 'Férfi',
+        concentration: 'EDT',
+        size: '100 ml',
+        priceHuf: 23900,
+        priceRange: '19 500 – 28 000 Ft',
+        longevity: 7,
+        sillage: 7,
+        season: 'Egész éves',
+        tags: ['Férfi', 'Nyári'],
+        year: 2016,
+        description: 'Friss, tusfürdős-fűszeres, nagyon könnyen viselhető mindennapi férfi parfüm kiváló áron.',
+        topNotes: ['Kalábriai bergamott', 'Vízi jegyek', 'Grapefruit', 'Fügelevél'],
+        heartNotes: ['Ambroxan', 'Fekete bors', 'Pacsuli', 'Ibolyalevél'],
+        baseNotes: ['Tömjén', 'Pézsma', 'Tonkabab', 'Sáfrány']
+      },
+      {
+        id: 'adg-profondo',
+        brand: 'Giorgio Armani',
+        name: 'Acqua di Giò Profondo',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 39900,
+        priceRange: '35 000 – 46 000 Ft',
+        longevity: 8,
+        sillage: 7,
+        season: 'Tavaszi / Nyári',
+        tags: ['Férfi', 'Nyári'],
+        year: 2020,
+        description: 'Mély, sós tengeri frissesség zöld mandarinnal és ásványi jegyekkel. Az egyik legjobb nyári illat.',
+        topNotes: ['Tengeri jegyek', 'Zöld mandarin', 'Bergamott'],
+        heartNotes: ['Rozmaring', 'Levendula', 'Ciprus'],
+        baseNotes: ['Ásványi jegyek', 'Pézsma', 'Pacsuli', 'Borostyán']
+      },
+      {
+        id: 'hugo-boss-bottled-elixir',
+        brand: 'Hugo Boss',
+        name: 'Boss Bottled Elixir',
+        gender: 'Férfi',
+        concentration: 'Parfum',
+        size: '100 ml',
+        priceHuf: 36500,
+        priceRange: '32 000 – 43 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2023,
+        description: 'Sötét, fűszeres, tömjénes és fás mestermű, ami teljesen új szintre emelte a Boss Bottled sorozatot.',
+        topNotes: ['Tömjén', 'Kardamom'],
+        heartNotes: ['Pacsuli', 'Vetiver'],
+        baseNotes: ['Labdanum', 'Cédrus']
+      },
+      {
+        id: 'ck-one',
+        brand: 'Calvin Klein',
+        name: 'CK One',
+        gender: 'Unisex',
+        concentration: 'EDT',
+        size: '100 ml',
+        priceHuf: 10900,
+        priceRange: '8 500 – 13 500 Ft',
+        longevity: 5,
+        sillage: 5,
+        season: 'Tavaszi / Nyári',
+        tags: ['Unisex', 'Nyári'],
+        year: 1994,
+        description: 'A 90-es évek ikonikus, tiszta citrusos-zöld teás unisex frissítője, nagyon baráti áron.',
+        topNotes: ['Citrom', 'Zöld jegyek', 'Bergamott', 'Ananász', 'Mandarin'],
+        heartNotes: ['Gyöngyvirág', 'Jázmin', 'Ibolya', 'Rózsa'],
+        baseNotes: ['Zöld tea', 'Pézsma', 'Cédrus', 'Szantálfa']
+      },
+      {
+        id: 'ysl-black-opium',
+        brand: 'Yves Saint Laurent',
+        name: 'Black Opium',
+        gender: 'Női',
+        concentration: 'EDP',
+        size: '90 ml',
+        priceHuf: 41900,
+        priceRange: '36 000 – 48 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Őszi / Téli / Esti',
+        tags: ['Női', 'Téli'],
+        year: 2014,
+        description: 'Addiktív feketekávé, édes vanília és fehér virágok. Az egyik legnépszerűbb esti női parfüm.',
+        topNotes: ['Körte', 'Rózsabors', 'Narancsvirág'],
+        heartNotes: ['Kávé', 'Jázmin', 'Keserűmandula', 'Édesgyökér'],
+        baseNotes: ['Vanília', 'Pacsuli', 'Cédrus', 'Kasmírfa']
+      },
+      {
+        id: 'burberry-goddess',
+        brand: 'Burberry',
+        name: 'Goddess',
+        gender: 'Női',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 45900,
+        priceRange: '40 000 – 52 000 Ft',
+        longevity: 8,
+        sillage: 7,
+        season: 'Egész éves / Őszi-Téli',
+        tags: ['Női', 'Téli'],
+        year: 2023,
+        description: 'Háromféle prémium vanília és egy csipetnyi gyömbér-levendula. Meleg, ölelő és nagyon elegáns.',
+        topNotes: ['Vanília', 'Levendula', 'Kakaó', 'Gyömbér'],
+        heartNotes: ['Vanília kaviár'],
+        baseNotes: ['Vanília abszolút']
+      },
+      {
+        id: 'prada-paradoxe',
+        brand: 'Prada',
+        name: 'Paradoxe',
+        gender: 'Női',
+        concentration: 'EDP',
+        size: '90 ml',
+        priceHuf: 44900,
+        priceRange: '39 000 – 51 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Egész éves',
+        tags: ['Női', 'Téli', 'Nyári'],
+        year: 2022,
+        description: 'Friss körte, neroli és édes vanília-ámbra modern háromszög üvegben. Nagyon sok bókot gyűjt.',
+        topNotes: ['Körte', 'Tangerin', 'Bergamott'],
+        heartNotes: ['Narancsvirág', 'Neroli', 'Jázmin'],
+        baseNotes: ['Bourbon vanília', 'Borostyán', 'Fehér pézsma']
+      },
+      {
+        id: 'ariana-cloud',
+        brand: 'Ariana Grande',
+        name: 'Cloud',
+        gender: 'Női',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 19900,
+        priceRange: '16 500 – 24 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Egész éves',
+        tags: ['Női', 'Téli', 'Nyári'],
+        year: 2018,
+        description: 'Krémes kókusz, tejszínhab, praliné és pézsma. Sokak szerint a Baccarat Rouge 540 édesebb, olcsóbb testvére.',
+        topNotes: ['Levendula', 'Körte', 'Bergamott'],
+        heartNotes: ['Tejszínhab', 'Praliné', 'Kókusz', 'Vanília orchidea'],
+        baseNotes: ['Pézsma', 'Fás jegyek']
+      },
+      {
+        id: 'jpg-le-beau-le-parfum',
+        brand: 'Jean Paul Gaultier',
+        name: 'Le Beau Le Parfum',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '125 ml',
+        priceHuf: 41900,
+        priceRange: '37 000 – 48 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Tavaszi / Nyári esti',
+        tags: ['Férfi', 'Nyári'],
+        year: 2022,
+        description: 'Kókusz, ananász és tonkabab nagyon csábító, trópusi-édes férfi kombinációja. Most az egyik legnépszerűbb JPG.',
+        topNotes: ['Ananász', 'Írisz', 'Ciprus', 'Gyömbér'],
+        heartNotes: ['Kókusz', 'Fás jegyek'],
+        baseNotes: ['Tonkabab', 'Szantálfa', 'Borostyán', 'Ámbra']
+      },
+      {
+        id: 'jpg-le-male-le-parfum',
+        brand: 'Jean Paul Gaultier',
+        name: 'Le Male Le Parfum',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '125 ml',
+        priceHuf: 42900,
+        priceRange: '38 000 – 49 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli / Esti',
+        tags: ['Férfi', 'Téli'],
+        year: 2020,
+        description: 'Elegánsabb, fűszeresebb és kevésbé gejl, mint az Elixir. Kardamom, levendula, írisz és sötét vanília.',
+        topNotes: ['Kardamom'],
+        heartNotes: ['Levendula', 'Írisz'],
+        baseNotes: ['Vanília', 'Keleti jegyek', 'Fás jegyek']
+      },
+      {
+        id: 'dior-sauvage-elixir',
+        brand: 'Dior',
+        name: 'Sauvage Elixir',
+        gender: 'Férfi',
+        concentration: 'Extrait',
+        size: '60 ml',
+        priceHuf: 59900,
+        priceRange: '54 000 – 68 000 Ft',
+        longevity: 10,
+        sillage: 10,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2021,
+        description: 'Brutálisan tömény és tartós fűszeres-fás legenda. Elég 2 fújás, és egész nap érződik.',
+        topNotes: ['Fahéj', 'Szerecsendió', 'Kardamom', 'Grapefruit'],
+        heartNotes: ['Levendula'],
+        baseNotes: ['Édesgyökér', 'Szantálfa', 'Borostyán', 'Pacsuli', 'Vetiver']
+      },
+      {
+        id: 'ysl-y-edp',
+        brand: 'Yves Saint Laurent',
+        name: 'Y Eau de Parfum',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 42900,
+        priceRange: '37 000 – 49 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Egész éves',
+        tags: ['Férfi', 'Nyári', 'Téli'],
+        year: 2018,
+        description: 'Friss zöld alma, gyömbér, zsálya és fás alap. Egyik legjobb mindenes férfi parfüm iskolába, munkába és buliba.',
+        topNotes: ['Alma', 'Gyömbér', 'Bergamott'],
+        heartNotes: ['Zsálya', 'Borókabogyó', 'Muskátli'],
+        baseNotes: ['Borostyánfa', 'Tonkabab', 'Cédrus', 'Vetiver']
+      },
+      {
+        id: 'armani-swy-absolutely',
+        brand: 'Emporio Armani',
+        name: 'Stronger With You Absolutely',
+        gender: 'Férfi',
+        concentration: 'Parfum',
+        size: '100 ml',
+        priceHuf: 39900,
+        priceRange: '35 000 – 46 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2021,
+        description: 'Rumos, gesztenyés és füstös-vaníliás téli kedvenc. Sötétebb és érettebb karakter, mint az Intensely.',
+        topNotes: ['Rum', 'Elemi', 'Bergamott'],
+        heartNotes: ['Levendula', 'Davana'],
+        baseNotes: ['Gesztenye', 'Madagaszkári vanília', 'Cédrus', 'Pacsuli']
+      },
+      {
+        id: 'valentino-coral-fantasy',
+        brand: 'Valentino',
+        name: 'Uomo Born in Roma Coral Fantasy',
+        gender: 'Férfi',
+        concentration: 'EDT',
+        size: '100 ml',
+        priceHuf: 38900,
+        priceRange: '34 000 – 45 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Tavaszi / Őszi / Esti',
+        tags: ['Férfi', 'Nyári', 'Téli'],
+        year: 2022,
+        description: 'Lédús piros alma, kardamom és enyhe dohány. Nagyon modern, édeskés-friss bókgyűjtő.',
+        topNotes: ['Piros alma', 'Kardamom', 'Bergamott'],
+        heartNotes: ['Levendula', 'Bourbon muskátli', 'Zsálya'],
+        baseNotes: ['Dohány', 'Pacsuli', 'Vetiver']
+      },
+      {
+        id: 'az-most-wanted-parfum',
+        brand: 'Azzaro',
+        name: 'The Most Wanted Parfum',
+        gender: 'Férfi',
+        concentration: 'Parfum',
+        size: '100 ml',
+        priceHuf: 36900,
+        priceRange: '32 000 – 43 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli / Randi',
+        tags: ['Férfi', 'Téli'],
+        year: 2022,
+        description: 'Fűszeres gyömbér, fás jegyek és krémes Bourbon vanília. A hideg esték egyik legnagyobb kedvence.',
+        topNotes: ['Gyömbér'],
+        heartNotes: ['Fás jegyek'],
+        baseNotes: ['Bourbon vanília']
+      },
+      {
+        id: 'az-most-wanted-intense',
+        brand: 'Azzaro',
+        name: 'The Most Wanted EDP Intense',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 34900,
+        priceRange: '30 000 – 41 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2021,
+        description: 'Karamellás toffee, kardamom és borostyánfa. Édes, férfias és nagyon tartós.',
+        topNotes: ['Kardamom'],
+        heartNotes: ['Toffee'],
+        baseNotes: ['Borostyánfa']
+      },
+      {
+        id: 'xerjoff-naxos',
+        brand: 'Xerjoff',
+        name: 'XJ 1861 Naxos',
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 94900,
+        priceRange: '86 000 – 108 000 Ft',
+        longevity: 10,
+        sillage: 9,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Unisex', 'Téli'],
+        year: 2015,
+        description: 'Szicíliai méz, dohány, levendula és vanília. Az egyik legmagasabbra értékelt niche parfüm a világon.',
+        topNotes: ['Levendula', 'Bergamott', 'Citrom'],
+        heartNotes: ['Méz', 'Fahéj', 'Kasmír', 'Jázmin'],
+        baseNotes: ['Dohánylevél', 'Vanília', 'Tonkabab']
+      },
+      {
+        id: 'pdm-layton',
+        brand: 'Parfums de Marly',
+        name: 'Layton',
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '125 ml',
+        priceHuf: 104900,
+        priceRange: '94 000 – 118 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli / Tavaszi',
+        tags: ['Férfi', 'Unisex', 'Téli'],
+        year: 2016,
+        description: 'Almás, vaníliás, kardamomos és enyhén mentolos luxusillat. A niche belépőszint királya.',
+        topNotes: ['Alma', 'Levendula', 'Bergamott', 'Mandarin'],
+        heartNotes: ['Muskátli', 'Ibolya', 'Jázmin'],
+        baseNotes: ['Vanília', 'Kardamom', 'Szantálfa', 'Bors', 'Guajakfa']
+      },
+      {
+        id: 'kilian-angels-share',
+        brand: 'Kilian',
+        name: "Angels' Share",
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '50 ml',
+        priceHuf: 92900,
+        priceRange: '84 000 – 106 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Unisex', 'Téli'],
+        year: 2020,
+        description: 'Konyakos, fahéjas-almás pite illat luxus üvegben. A Lattafa Khamrah egyik fő inspirációja.',
+        topNotes: ['Konyak'],
+        heartNotes: ['Fahéj', 'Tonkabab', 'Tölgy'],
+        baseNotes: ['Praliné', 'Vanília', 'Szantálfa']
+      },
+      {
+        id: 'mm-jazz-club',
+        brand: 'Maison Margiela',
+        name: 'Replica Jazz Club',
+        gender: 'Férfi',
+        concentration: 'EDT',
+        size: '100 ml',
+        priceHuf: 43900,
+        priceRange: '38 000 – 50 000 Ft',
+        longevity: 7,
+        sillage: 7,
+        season: 'Őszi / Téli / Esti',
+        tags: ['Férfi', 'Téli'],
+        year: 2013,
+        description: 'Meleg rum, dohány, vanília és rózsabors. Pont olyan, mint egy hangulatos jazzbár télen.',
+        topNotes: ['Rózsabors', 'Neroli', 'Citrom'],
+        heartNotes: ['Rum', 'Jávai vetiver', 'Zsálya'],
+        baseNotes: ['Dohánylevél', 'Vanília', 'Styrax']
+      },
+      {
+        id: 'hermes-terre-dhermes',
+        brand: 'Hermès',
+        name: "Terre d'Hermès EDT",
+        gender: 'Férfi',
+        concentration: 'EDT',
+        size: '100 ml',
+        priceHuf: 36900,
+        priceRange: '32 000 – 43 000 Ft',
+        longevity: 8,
+        sillage: 7,
+        season: 'Tavaszi / Őszi / Irodai',
+        tags: ['Férfi', 'Nyári', 'Téli'],
+        year: 2006,
+        description: 'Időtálló, érett férfi klasszikus keserű naranccsal, földes vetiverrel és borssal.',
+        topNotes: ['Narancs', 'Grapefruit'],
+        heartNotes: ['Bors', 'Pelargónium', 'Tűzkő'],
+        baseNotes: ['Vetiver', 'Cédrus', 'Pacsuli', 'Benzoin']
+      },
+      {
+        id: 'lv-imagination',
+        brand: 'Louis Vuitton',
+        name: 'Imagination',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 138000,
+        priceRange: '128 000 – 155 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Tavaszi / Nyári',
+        tags: ['Férfi', 'Nyári'],
+        year: 2021,
+        description: 'Jelenleg a világ egyik legfelkapottabb luxus férfi friss illata. Citrusok, fekete tea, gyömbér és tiszta szappanosság.',
+        topNotes: ['Citrom', 'Bergamott', 'Szicíliai narancs'],
+        heartNotes: ['Gyömbér', 'Neroli', 'Fahéj'],
+        baseNotes: ['Fekete tea', 'Ambroxan', 'Guajakfa', 'Tömjén']
+      },
+      {
+        id: 'french-avenue-liquid-brun',
+        brand: 'French Avenue',
+        name: 'Liquid Brun',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 16900,
+        priceRange: '14 000 – 20 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2024,
+        description: 'A legfelkapottabb Parfums de Marly Althaïr klón: selymes Bourbon vanília, fahéj, kardamom és praliné.',
+        topNotes: ['Fahéj', 'Narancsvirág', 'Kardamom', 'Bergamott'],
+        heartNotes: ['Bourbon vanília', 'Elemi'],
+        baseNotes: ['Praliné', 'Ambroxan', 'Guajakfa', 'Pézsma']
+      },
+      {
+        id: 'lattafa-his-confession',
+        brand: 'Lattafa',
+        name: 'His Confession',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 17900,
+        priceRange: '15 000 – 21 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Őszi / Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2024,
+        description: 'Nagyon népszerű, édeskés-púderes férfi arab parfüm fahéjjal, írisszel és meleg vaníliával.',
+        topNotes: ['Fahéj', 'Levendula', 'Mandarin'],
+        heartNotes: ['Írisz', 'Benzoin', 'Ciprus', 'Mahónia'],
+        baseNotes: ['Vanília', 'Tonkabab', 'Borostyán', 'Tömjén']
+      },
+      {
+        id: 'd&g-the-one-edp',
+        brand: 'Dolce & Gabbana',
+        name: 'The One for Men EDP',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 31900,
+        priceRange: '27 000 – 37 000 Ft',
+        longevity: 6,
+        sillage: 6,
+        season: 'Őszi / Téli / Randi',
+        tags: ['Férfi', 'Téli'],
+        year: 2015,
+        description: 'A klasszikus randiparfüm: meleg borostyán, dohány, gyömbér és kardamom közelről ellenállhatatlan.',
+        topNotes: ['Grapefruit', 'Koriander', 'Bazsalikom'],
+        heartNotes: ['Gyömbér', 'Kardamom', 'Narancsvirág'],
+        baseNotes: ['Borostyán', 'Dohány', 'Cédrus']
+      },
+      {
+        id: 'jpg-ultra-male',
+        brand: 'Jean Paul Gaultier',
+        name: 'Ultra Male',
+        gender: 'Férfi',
+        concentration: 'EDT',
+        size: '125 ml',
+        priceHuf: 37900,
+        priceRange: '33 000 – 44 000 Ft',
+        longevity: 9,
+        sillage: 9,
+        season: 'Őszi / Téli / Bulis',
+        tags: ['Férfi', 'Téli'],
+        year: 2015,
+        description: 'Édes körte, fahéj, fekete vanília és menta. A legendás buliparfüm, ami még ma is hatalmas bókgyűjtő.',
+        topNotes: ['Körte', 'Levendula', 'Menta', 'Bergamott', 'Citrom'],
+        heartNotes: ['Fahéj', 'Zsálya', 'Kömény'],
+        baseNotes: ['Fekete vanília', 'Borostyán', 'Pacsuli', 'Cédrus']
+      },
+      {
+        id: 'jpg-paradise-garden',
+        brand: 'Jean Paul Gaultier',
+        name: 'Le Beau Paradise Garden',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '125 ml',
+        priceHuf: 43900,
+        priceRange: '39 000 – 50 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Tavaszi / Nyári',
+        tags: ['Férfi', 'Nyári'],
+        year: 2024,
+        description: 'Friss zöld jegyek, kókuszvíz, füge és szantálfa. A nyár egyik legfelkapottabb férfi slágere.',
+        topNotes: ['Zöld jegyek', 'Vízi jegyek', 'Menta', 'Gyömbér'],
+        heartNotes: ['Kókusz', 'Füge', 'Só'],
+        baseNotes: ['Tonkabab', 'Szantálfa']
+      },
+      {
+        id: 'paco-rabanne-phantom-parfum',
+        brand: 'Paco Rabanne',
+        name: 'Phantom Parfum',
+        gender: 'Férfi',
+        concentration: 'Parfum',
+        size: '100 ml',
+        priceHuf: 38900,
+        priceRange: '34 000 – 45 000 Ft',
+        longevity: 8,
+        sillage: 8,
+        season: 'Őszi / Téli / Esti',
+        tags: ['Férfi', 'Téli'],
+        year: 2023,
+        description: 'Sötétebb, fűszeresebb és vaníliásabb kiadás az ikonikus robot üvegben, kardamommal és levendulával.',
+        topNotes: ['Kardamom', 'Rabarbara', 'Bergamott', 'Citrom'],
+        heartNotes: ['Levendula', 'Pacsuli', 'Muskátli', 'Cédrus'],
+        baseNotes: ['Vanília', 'Vetiver', 'Tolu balzsam']
+      },
+      {
+        id: 'montblanc-explorer',
+        brand: 'Montblanc',
+        name: 'Explorer',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 21900,
+        priceRange: '18 000 – 26 000 Ft',
+        longevity: 7,
+        sillage: 7,
+        season: 'Egész éves',
+        tags: ['Férfi', 'Nyári', 'Téli'],
+        year: 2019,
+        description: 'Tiszta, elegáns, fás-citrusos mindenes, kiváló Creed Aventus stílusú mindennapi illat.',
+        topNotes: ['Bergamott', 'Rózsabors', 'Zsálya'],
+        heartNotes: ['Haiti vetiver', 'Bőr'],
+        baseNotes: ['Ambroxan', 'Pacsuli', 'Akigala fa', 'Kakaó']
+      },
+      {
+        id: 'prada-lhomme',
+        brand: 'Prada',
+        name: "L'Homme",
+        gender: 'Férfi',
+        concentration: 'EDT',
+        size: '100 ml',
+        priceHuf: 34900,
+        priceRange: '30 000 – 41 000 Ft',
+        longevity: 7,
+        sillage: 6,
+        season: 'Egész éves / Irodai',
+        tags: ['Férfi', 'Nyári'],
+        year: 2016,
+        description: 'A legtisztább, frissen vasalt ingre emlékeztető íriszes-szappanos férfi illat. Irodába verhetetlen.',
+        topNotes: ['Neroli', 'Fekete bors', 'Kardamom', 'Répa mag'],
+        heartNotes: ['Írisz', 'Ibolya', 'Muskátli', 'Maté'],
+        baseNotes: ['Borostyán', 'Cédrus', 'Szantálfa', 'Pacsuli']
+      },
+      {
+        id: 'prada-luna-rossa-black',
+        brand: 'Prada',
+        name: 'Luna Rossa Black',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 37900,
+        priceRange: '33 000 – 44 000 Ft',
+        longevity: 8,
+        sillage: 7,
+        season: 'Őszi / Téli / Randi',
+        tags: ['Férfi', 'Téli'],
+        year: 2018,
+        description: 'Sötét, édes-púderes borostyán, tonkabab és pézsma. Nagyon elegáns, esti és randiparfüm.',
+        topNotes: ['Bergamott'],
+        heartNotes: ['Angyalgyökér', 'Pacsuli'],
+        baseNotes: ['Kumarin', 'Borostyán', 'Pézsma']
+      },
+      {
+        id: 'spicebomb-extreme',
+        brand: 'Viktor&Rolf',
+        name: 'Spicebomb Extreme',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '90 ml',
+        priceHuf: 41900,
+        priceRange: '37 000 – 48 000 Ft',
+        longevity: 9,
+        sillage: 9,
+        season: 'Téli',
+        tags: ['Férfi', 'Téli'],
+        year: 2015,
+        description: 'Robbanásszerű fekete bors, kömény, dohány és sűrű vanília. Hideg télben az egyik legjobb férfi illat.',
+        topNotes: ['Fekete bors', 'Levendula', 'Kömény'],
+        heartNotes: ['Dohány', 'Fűszerek'],
+        baseNotes: ['Vanília']
+      },
+      {
+        id: 'rasasi-hawas',
+        brand: 'Rasasi',
+        name: 'Hawas for Him',
+        gender: 'Férfi',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 14900,
+        priceRange: '12 000 – 18 000 Ft',
+        longevity: 9,
+        sillage: 9,
+        season: 'Tavaszi / Nyári',
+        tags: ['Férfi', 'Nyári'],
+        year: 2015,
+        description: 'Gyümölcsös, vizes, szilvás-almás bomba elképesztő tartóssággal. Az egyik legjobb nyári arab parfüm.',
+        topNotes: ['Alma', 'Bergamott', 'Citrom', 'Fahéj'],
+        heartNotes: ['Vízi jegyek', 'Szilva', 'Narancsvirág', 'Kardamom'],
+        baseNotes: ['Ámbra', 'Pézsma', 'Uszadékfa', 'Pacsuli']
+      },
+      {
+        id: 'lattafa-honor-and-glory',
+        brand: 'Lattafa',
+        name: "Bade'e Al Oud Honor & Glory",
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '100 ml',
+        priceHuf: 11900,
+        priceRange: '9 500 – 14 500 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Egész éves / Őszi-Téli',
+        tags: ['Férfi', 'Unisex', 'Téli'],
+        year: 2023,
+        description: 'Édes, karamellizált ananász és crème brûlée illat fűszerekkel. Nagyon egyedi és dicséretgyűjtő.',
+        topNotes: ['Ananász', 'Crème brûlée'],
+        heartNotes: ['Fahéj', 'Benzoin', 'Kurkuma', 'Fekete bors'],
+        baseNotes: ['Vanília', 'Kasmírfa', 'Szantálfa', 'Moha']
+      },
+      {
+        id: 'mancera-cedrat-boise',
+        brand: 'Mancera',
+        name: 'Cedrat Boise',
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '120 ml',
+        priceHuf: 36900,
+        priceRange: '32 000 – 43 000 Ft',
+        longevity: 9,
+        sillage: 8,
+        season: 'Egész éves',
+        tags: ['Férfi', 'Unisex', 'Nyári', 'Téli'],
+        year: 2011,
+        description: 'Citromos, fekete ribizlis, fás-bőrös niche kedvenc nagyon baráti áron és 120 ml-es kiszerelésben.',
+        topNotes: ['Szicíliai citrom', 'Fekete ribizli', 'Bergamott', 'Fűszeres jegyek'],
+        heartNotes: ['Gyümölcsök', 'Pacsuli levél', 'Vízi jázmin'],
+        baseNotes: ['Cédrus', 'Bőr', 'Szantálfa', 'Vanília', 'Fehér pézsma']
+      },
+      {
+        id: 'afnan-supremacy-noi',
+        brand: 'Afnan',
+        name: "Supremacy Not Only Intense",
+        gender: 'Férfi',
+        concentration: 'Extrait',
+        size: '100 ml',
+        priceHuf: 17900,
+        priceRange: '15 000 – 22 000 Ft',
+        longevity: 10,
+        sillage: 9,
+        season: 'Egész éves',
+        tags: ['Férfi', 'Nyári', 'Téli'],
+        year: 2021,
+        description: 'Fekete ribizlis, mohás és füstös szörnyeteg tartósságú parfüm. Az Aventus és Hacivat ötvözete.',
+        topNotes: ['Fekete ribizli', 'Bergamott', 'Alma'],
+        heartNotes: ['Tölgyfamoha', 'Pacsuli', 'Levendula'],
+        baseNotes: ['Ámbra', 'Pézsma', 'Sáfrány']
+      },
+      {
+        id: 'tom-ford-tobacco-vanille',
+        brand: 'Tom Ford',
+        name: 'Tobacco Vanille',
+        gender: 'Unisex',
+        concentration: 'EDP',
+        size: '50 ml',
+        priceHuf: 79900,
+        priceRange: '72 000 – 92 000 Ft',
+        longevity: 10,
+        sillage: 9,
+        season: 'Téli',
+        tags: ['Férfi', 'Unisex', 'Téli'],
+        year: 2007,
+        description: 'Gazdag dohány, kakaó, vanília és aszalt gyümölcsök. A téli luxusparfümök örök ikonja.',
+        topNotes: ['Dohánylevél', 'Fűszeres jegyek'],
+        heartNotes: ['Vanília', 'Kakaó', 'Tonkabab', 'Dohányvirág'],
+        baseNotes: ['Aszalt gyümölcsök', 'Fás jegyek']
+      }
+    ];
+
+    let activeFilter = 'all';
+
+    function loadPerfumes() {
+      try {
+        const custom = JSON.parse(localStorage.getItem('custom_perfumes_v1') || '[]');
+        const overrides = JSON.parse(localStorage.getItem('perfume_price_overrides_v1') || '{}');
+        return [...custom, ...defaultPerfumes].map(p => {
+          const ov = overrides[p.id];
+          if (ov) {
+            return {
+              ...p,
+              oldPriceHuf: ov.oldPriceHuf ?? p.oldPriceHuf,
+              priceHuf: ov.priceHuf,
+              priceUpdatedAt: ov.updatedAt
+            };
+          }
+          return p;
+        });
+      } catch {
+        return [...defaultPerfumes];
+      }
+    }
+
+    function getPriceChangeBadge(p) {
+      if (!p.oldPriceHuf || p.oldPriceHuf === p.priceHuf) return '';
+      const diff = p.priceHuf - p.oldPriceHuf;
+      const pct = Math.round((diff / p.oldPriceHuf) * 100);
+      if (diff < 0) {
+        return `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 ml-1.5">↓ ${pct}% olcsóbb</span>`;
+      }
+      return `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 ml-1.5">↑ +${pct}% drágult</span>`;
+    }
+
+    function updatePerfumePrice(id) {
+      const p = loadPerfumes().find(item => item.id === id);
+      if (!p) return;
+      const inputEl = document.getElementById('edit-price-input');
+      const newPrice = Number(inputEl ? inputEl.value : 0);
+      if (!newPrice || newPrice < 500) return;
+
+      const overrides = JSON.parse(localStorage.getItem('perfume_price_overrides_v1') || '{}');
+      overrides[id] = {
+        oldPriceHuf: p.priceHuf,
+        priceHuf: newPrice,
+        updatedAt: new Date().toLocaleDateString('hu-HU')
+      };
+      localStorage.setItem('perfume_price_overrides_v1', JSON.stringify(overrides));
+      renderPerfumes();
+      openDetail(id);
+    }
+
+    function resetPerfumePrice(id) {
+      const overrides = JSON.parse(localStorage.getItem('perfume_price_overrides_v1') || '{}');
+      delete overrides[id];
+      localStorage.setItem('perfume_price_overrides_v1', JSON.stringify(overrides));
+      renderPerfumes();
+      openDetail(id);
+    }
+
+    function formatHuf(num) {
+      return Number(num).toLocaleString('hu-HU') + ' Ft';
+    }
+
+    // Valódi parfümösüveg-fotók (Fragrantica ID-k)
+    const REAL_PERFUME_IMAGE_IDS = {
+      'dior-sauvage-edp': 48100,
+      'dior-sauvage-elixir': 68415,
+      'dior-homme-intense': 13016,
+      'bdc-edp': 25967,
+      'ysl-myslf': 84094,
+      'ysl-y-edp': 50757,
+      'ysl-libre-edp': 56077,
+      'ysl-black-opium': 25324,
+      'jpg-le-male-elixir': 81642,
+      'jpg-le-male-le-parfum': 61856,
+      'jpg-le-beau-le-parfum': 72158,
+      'jpg-paradise-garden': 88836,
+      'jpg-ultra-male': 30947,
+      'armani-swy-intensely': 52802,
+      'armani-swy-absolutely': 64501,
+      'adg-profondo': 59532,
+      'versace-eros-edp': 62762,
+      'versace-dylan-blue': 40031,
+      'lattafa-khamrah': 75805,
+      'lattafa-asad': 72821,
+      'lattafa-his-confession': 96873,
+      'lattafa-honor-and-glory': 84302,
+      'mfk-br540': 31820,
+      'lancome-lveb': 14982,
+      'ch-good-girl': 39681,
+      'd&g-light-blue': 485,
+      'd&g-the-one-edp': 31909,
+      'armaf-cdnim': 34696,
+      'afnan-9pm': 65414,
+      'afnan-supremacy-noi': 68271,
+      'valentino-bir-intense': 78740,
+      'valentino-coral-fantasy': 71761,
+      'paco-rabanne-1million-elixir': 71708,
+      'paco-rabanne-invictus-victory': 79325,
+      'paco-rabanne-phantom-parfum': 83967,
+      'tom-ford-ombre-leather': 50239,
+      'tom-ford-tobacco-vanille': 1825,
+      'creed-aventus': 9828,
+      'pdm-althair': 84109,
+      'pdm-layton': 39314,
+      'xerjoff-erba-pura': 55157,
+      'xerjoff-naxos': 30529,
+      'hugo-boss-bottled-elixir': 84074,
+      'ck-one': 276,
+      'burberry-goddess': 83483,
+      'prada-paradoxe': 75668,
+      'prada-lhomme': 39029,
+      'prada-luna-rossa-black': 48682,
+      'ariana-cloud': 50384,
+      'az-most-wanted-parfum': 73664,
+      'az-most-wanted-intense': 66826,
+      'kilian-angels-share': 62615,
+      'mm-jazz-club': 20541,
+      'hermes-terre-dhermes': 17,
+      'lv-imagination': 67370,
+      'french-avenue-liquid-brun': 94713,
+      'montblanc-explorer': 52002,
+      'spicebomb-extreme': 30499,
+      'rasasi-hawas': 46890,
+      'mancera-cedrat-boise': 15211
+    };
+
+    function getRealPerfumeImage(p) {
+      const fid = REAL_PERFUME_IMAGE_IDS[p.id];
+      if (fid) {
+        return `https://fimgs.net/mdimg/perfume/375x500.${fid}.jpg`;
+      }
+      return getPerfumeBottleImage(p);
+    }
+
+    function handleImgFallback(imgEl, id) {
+      if (imgEl.dataset.fallbackDone) return;
+      imgEl.dataset.fallbackDone = '1';
+      const p = loadPerfumes().find(item => item.id === id);
+      if (p) imgEl.src = getPerfumeBottleImage(p);
+    }
+
+    function getBottlePalette(p) {
+      const n = `${p.brand} ${p.name}`.toLowerCase();
+      if (n.includes('elixir') || n.includes('intensely') || n.includes('absolutely') || n.includes('coral') || n.includes('opium') || n.includes('spicebomb') || n.includes('tobacco')) {
+        return { bg1: '#1c0f13', bg2: '#450a0a', bottle: '#991b1b', cap: '#d4af37', accent: '#fca5a5' };
+      }
+      if (n.includes('khamrah') || n.includes('altha') || n.includes('liquid brun') || n.includes('angels') || n.includes('naxos') || n.includes('1 million') || n.includes('the one')) {
+        return { bg1: '#1f160c', bg2: '#452b11', bottle: '#b45309', cap: '#facc15', accent: '#fde68a' };
+      }
+      if (n.includes('paradise') || n.includes('le beau') || n.includes('cedrat')) {
+        return { bg1: '#0a1f1c', bg2: '#0f4c3a', bottle: '#047857', cap: '#d4af37', accent: '#6ee7b7' };
+      }
+      if (p.gender === 'Női') {
+        return { bg1: '#2a121b', bg2: '#4c1d2e', bottle: '#be185d', cap: '#fde047', accent: '#fbcfe8' };
+      }
+      return { bg1: '#18181b', bg2: '#27272a', bottle: '#3f3f46', cap: '#e5c158', accent: '#fde68a' };
+    }
+
+    function getPerfumeBottleImage(p) {
+      const pal = getBottlePalette(p);
+      const brandSafe = String(p.brand).replace(/&/g, '&amp;').replace(/</g, '&lt;').slice(0, 20).toUpperCase();
+      const concSafe = String(p.concentration || 'EDP').replace(/&/g, '&amp;');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${pal.bg1}"/>
+              <stop offset="100%" stop-color="${pal.bg2}"/>
+            </linearGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+              <stop offset="35%" stop-color="${pal.bottle}" stop-opacity="0.92"/>
+              <stop offset="85%" stop-color="#09090b" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="${pal.accent}" stop-opacity="0.35"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="220" rx="18" fill="url(#bg)"/>
+          <ellipse cx="180" cy="196" rx="58" ry="10" fill="#000000" opacity="0.45"/>
+          <rect x="160" y="24" width="40" height="30" rx="4" fill="${pal.cap}"/>
+          <rect x="166" y="54" width="28" height="10" rx="2" fill="#e7e5e4" opacity="0.9"/>
+          <rect x="132" y="64" width="96" height="128" rx="16" fill="url(#glass)" stroke="${pal.accent}" stroke-opacity="0.45" stroke-width="1.5"/>
+          <rect x="142" y="96" width="76" height="62" rx="6" fill="#fafaf9" opacity="0.94"/>
+          <text x="180" y="119" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" fill="#1c1917" letter-spacing="0.8">${brandSafe}</text>
+          <line x1="158" y1="128" x2="202" y2="128" stroke="#d4af37" stroke-width="1.5"/>
+          <text x="180" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="800" fill="#78350f">${concSafe}</text>
+          <rect x="140" y="72" width="10" height="110" rx="5" fill="#ffffff" opacity="0.16"/>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function setFilter(val) {
+      activeFilter = val;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === val;
+        btn.className = isActive
+          ? 'filter-btn bg-amber-400 text-stone-900 text-xs font-bold px-3.5 py-2 rounded-full transition'
+          : 'filter-btn bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-full transition';
+      });
+      renderPerfumes();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderPerfumes();
+    }
+
+    function renderPerfumes() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', q.length === 0);
+
+      let list = loadPerfumes().filter(p => {
+        const matchesFilter = activeFilter === 'all' || p.gender === activeFilter || (p.tags && p.tags.includes(activeFilter));
+        if (!matchesFilter) return false;
+        if (!q) return true;
+        const hay = [
+          p.brand, p.name, p.gender, p.season, p.description,
+          ...(p.topNotes || []), ...(p.heartNotes || []), ...(p.baseNotes || [])
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      const sort = document.getElementById('sort-select').value;
+      if (sort === 'price-asc') list.sort((a, b) => a.priceHuf - b.priceHuf);
+      else if (sort === 'price-desc') list.sort((a, b) => b.priceHuf - a.priceHuf);
+      else if (sort === 'longevity-desc') list.sort((a, b) => b.longevity - a.longevity);
+
+      document.getElementById('results-count').textContent = `${list.length} parfüm megjelenítve`;
+
+      const grid = document.getElementById('perfume-grid');
+      const empty = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        const encoded = encodeURIComponent(document.getElementById('search-input').value.trim() + ' parfüm ár');
+        document.getElementById('external-arukereso-link').href = `https://www.arukereso.hu/CategorySearch.php?st=${encoded}`;
+        document.getElementById('external-google-link').href = `https://www.google.com/search?q=${encoded}`;
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(p => {
+        const allNotes = [...(p.topNotes || []), ...(p.heartNotes || []), ...(p.baseNotes || [])].slice(0, 4);
+        const genderColor = p.gender === 'Női'
+          ? 'bg-rose-100 text-rose-800'
+          : p.gender === 'Unisex'
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-sky-100 text-sky-800';
+
+        return `
+          <div onclick="openDetail('${p.id}')" class="glass-card rounded-3xl overflow-hidden cursor-pointer hover:shadow-xl hover:-translate-y-0.5 transition flex flex-col justify-between">
+            <div>
+              <div class="relative h-44 w-full bg-white overflow-hidden flex items-center justify-center p-2 border-b border-stone-100">
+                <img src="${getRealPerfumeImage(p)}" alt="${p.brand} ${p.name}" class="h-full w-auto max-w-full object-contain" loading="lazy" onerror="handleImgFallback(this, '${p.id}')" />
+                <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full shadow ${genderColor}">${p.gender}</span>
+              </div>
+
+              <div class="p-5 pb-3">
+                <div class="mb-3">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400">${p.brand}</div>
+                  <h3 class="font-serif-luxury text-lg font-bold text-stone-900 leading-snug">${p.name}</h3>
+                </div>
+
+                <div class="flex items-baseline justify-between bg-stone-50 border border-stone-200/80 rounded-2xl px-3.5 py-2.5 mb-3">
+                  <div>
+                    <div class="text-[10px] text-stone-500 font-medium">${p.concentration} • ${p.size}</div>
+                    <div class="flex flex-wrap items-center">
+                      <span class="text-lg font-extrabold text-stone-900">${formatHuf(p.priceHuf)}</span>
+                      ${getPriceChangeBadge(p)}
+                    </div>
+                    ${p.oldPriceHuf && p.oldPriceHuf !== p.priceHuf ? `<div class="text-[10px] text-stone-400 line-through">Régi ár: ${formatHuf(p.oldPriceHuf)}</div>` : ''}
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[10px] text-stone-400">Tartósság</div>
+                    <div class="text-xs font-bold text-amber-600">${p.longevity}/10</div>
+                  </div>
+                </div>
+
+                <p class="text-xs text-stone-600 line-clamp-2 mb-3">${p.description}</p>
+
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  ${allNotes.map(n => `<span class="text-[11px] bg-stone-100 text-stone-700 px-2.5 py-1 rounded-lg font-medium">${n}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 py-3 border-t border-stone-100 flex items-center justify-between text-xs font-semibold text-stone-700">
+              <span>${p.season}</span>
+              <span class="text-amber-700">Részletek →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDetail(id) {
+      const p = loadPerfumes().find(item => item.id === id);
+      if (!p) return;
+      const query = encodeURIComponent(`${p.brand} ${p.name} parfüm`);
+
+      document.getElementById('detail-content').innerHTML = `
+        <div class="relative bg-stone-900 text-white rounded-t-3xl overflow-hidden">
+          <div class="w-full h-56 sm:h-64 bg-white flex items-center justify-center p-4">
+            <img src="${getRealPerfumeImage(p)}" alt="${p.brand} ${p.name}" class="h-full w-auto max-w-full object-contain" onerror="handleImgFallback(this, '${p.id}')" />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/20 to-transparent p-6 flex items-end justify-between gap-4">
+            <div>
+              <div class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-1">${p.brand} • ${p.year || '—'}</div>
+              <h2 class="font-serif-luxury text-2xl sm:text-3xl font-bold">${p.name}</h2>
+              <p class="text-xs text-stone-300 mt-1">${p.gender} • ${p.concentration} • ${p.size} • ${p.season}</p>
+            </div>
+            <button onclick="closeDetailModal()" class="absolute top-4 right-4 bg-black/50 hover:bg-black/80 text-white w-9 h-9 rounded-full text-lg font-bold">✕</button>
+          </div>
+        </div>
+        <div class="p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-stone-50 border border-stone-200 rounded-2xl p-4">
+            <div>
+              <div class="text-xs text-stone-500 font-medium">Jelenlegi ár (${p.size})</div>
+              <div class="flex flex-wrap items-center mt-0.5">
+                <span class="text-2xl font-extrabold text-stone-900">${formatHuf(p.priceHuf)}</span>
+                ${getPriceChangeBadge(p)}
+              </div>
+              ${p.oldPriceHuf && p.oldPriceHuf !== p.priceHuf
+                ? `<div class="text-xs text-stone-400 mt-0.5"><span class="line-through">${formatHuf(p.oldPriceHuf)}</span> ${p.priceUpdatedAt ? `• Frissítve: ${p.priceUpdatedAt}` : ''}</div>`
+                : `<div class="text-xs text-stone-400 mt-0.5">${p.priceRange || ''}</div>`}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="https://www.arukereso.hu/CategorySearch.php?st=${query}" target="_blank" rel="noopener" class="bg-amber-400 hover:bg-amber-500 text-stone-900 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">🔎 Árukereső</a>
+              <a href="https://www.google.com/search?q=${query}+%C3%A1r" target="_blank" rel="noopener" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition">🌐 Google ár</a>
+            </div>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-bold text-stone-800">✏️ Árváltozás rögzítése</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="edit-price-input" type="number" min="500" value="${p.priceHuf}" class="flex-1 min-w-[140px] rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-900" placeholder="Új ár (Ft)" />
+              <button onclick="updatePerfumePrice('${p.id}')" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">Ár frissítése</button>
+              ${p.oldPriceHuf ? `<button onclick="resetPerfumePrice('${p.id}')" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold px-3 py-2.5 rounded-xl transition">Visszaállítás</button>` : ''}
+            </div>
+            <p class="text-[11px] text-stone-500">Mentés után a régi ár áthúzva marad, és zöld/piros jelvény mutatja a változás százalékát.</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function openAddModal() {
+      document.getElementById('add-modal').classList.remove('hidden');
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+
+    function saveCustomPerfume(e) {
+      e.preventDefault();
+      const brand = document.getElementById('new-brand').value.trim();
+      const name = document.getElementById('new-name').value.trim();
+      const gender = document.getElementById('new-gender').value;
+      const concentration = document.getElementById('new-conc').value;
+      const priceHuf = Number(document.getElementById('new-price').value);
+      const size = document.getElementById('new-size').value.trim();
+      const notesRaw = document.getElementById('new-notes').value.trim();
+      const description = document.getElementById('new-desc').value.trim() || 'Saját felvett parfüm.';
+      const notes = notesRaw ? notesRaw.split(',').map(s => s.trim()).filter(Boolean) : ['Egyedi'];
+
+      const item = {
+        id: 'custom-' + Date.now(),
+        brand,
+        name,
+        gender,
+        concentration,
+        size,
+        priceHuf,
+        priceRange: formatHuf(priceHuf),
+        longevity: 8,
+        sillage: 7,
+        season: 'Egész éves',
+        tags: [gender],
+        year: new Date().getFullYear(),
+        description,
+        topNotes: notes.slice(0, 2),
+        heartNotes: notes.slice(2, 4),
+        baseNotes: notes.slice(4)
+      };
+
+      const existing = JSON.parse(localStorage.getItem('custom_perfumes_v1') || '[]');
+      existing.unshift(item);
+      localStorage.setItem('custom_perfumes_v1', JSON.stringify(existing));
+
+      document.getElementById('add-form').reset();
+      closeAddModal();
+      renderPerfumes();
+    }
+
+    renderPerfumes();
+  </script>
+</body>
+</html>
